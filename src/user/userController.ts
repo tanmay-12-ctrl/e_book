@@ -1,7 +1,9 @@
 import {Request, Response,NextFunction } from "express";
 import createHttpError from "http-errors";
-
-
+import  userModel  from "./userModel";
+import bcrypt from "bcrypt";
+import { sign } from "jsonwebtoken";
+import { config } from "../config/config";
 
 
 const createUser=async(
@@ -17,15 +19,28 @@ const createUser=async(
         return next(error);
     }
     //database calls
-    const user =await UserModel.findOne({email:email});
+    const user =await userModel.findOne({email:email});
     if(user){
         const error= createHttpError(400,"user already exists");
         return next(error);
     }
-    //process  logic
-    //response
-    res.json({message:"user created successfully"});
+    //passwordhashing for storing in db
 
-    };
+    const hashedPassword=await bcrypt.hash(password,10);
+    const newUser= await userModel.create({
+        name,
+        email,
+        password:hashedPassword,
+    });
+    //token generation
+    const token=sign({sub:newUser._id},config.jwtSecret as string,{
+        expiresIn:'7d',
+                  
+    });
+
+
+    //response
+    res.json({accessToken:token});
+};
 
 export {createUser};
