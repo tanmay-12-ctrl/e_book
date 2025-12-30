@@ -48,11 +48,17 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
       { expiresIn: "7d" }
     );
 
-    return res.json({ accessToken: token });
+    return res.status(201).json({ accessToken: token });
 
   } catch (error) {
     return next(createHttpError(500, "error generating token"));
   }
 };
 
-export { createUser };
+const loginUser = async (req: Request, res: Response, next: NextFunction) => {
+    res.json({message:"OK"});
+};
+
+
+
+export { createUser, loginUser };
