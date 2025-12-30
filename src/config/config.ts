@@ -1,10 +1,11 @@
 import {config as conf} from 'dotenv';
-conf();
+conf({override:true});
 
 
 
 const _config={
     port: process.env.PORT,
+    databaseUrl: process.env.MONGO_CONNECTION_STRING,
 }
 
 export const config= Object.freeze(
