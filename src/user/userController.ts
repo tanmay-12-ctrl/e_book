@@ -56,7 +56,33 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 const loginUser = async (req: Request, res: Response, next: NextFunction) => {
-    res.json({message:"OK"});
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return next(createHttpError(400, "email and password are required"));
+    }
+
+    try {
+        const user = await userModel.findOne({ email });
+        if (!user) {
+            return next(createHttpError(400, "invalid email or password"));
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return next(createHttpError(400 , "invalid email or password"));
+        }
+
+        const token = sign(
+            { sub: user._id },
+            config.jwtSecret as string,
+            { expiresIn: "7d" }
+        );
+
+        return res.status(200).json({ accessToken: token });
+
+    } catch (error) {
+        return next(createHttpError(500, "error logging in"));
+    }
 };
 
 
