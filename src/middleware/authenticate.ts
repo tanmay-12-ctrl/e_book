@@ -1,42 +1,32 @@
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 import createHttpError from "http-errors";
-import { verify } from "jsonwebtoken";
+import { verify, JwtPayload } from "jsonwebtoken";
 import { config } from "../config/config";
 
 export interface Authrequest extends Request {
-  userId?: string;
+  userId: string;
 }
 
 const authenticate = (req: Request, res: Response, next: NextFunction) => {
+  const token = req.header("Authorization");
+  if (!token) {
+    return next(createHttpError(401, "Authorization token is required."));
+  }
+
+  const parsedToken = token.split(" ")[1];
+  if (!parsedToken) {
+    return next(createHttpError(401, "Invalid authorization header format."));
+  }
+
   try {
-    const token = req.header("Authorization");
-    //console.log("HEADERS ===>", req.headers);
+    const decoded = verify(parsedToken, config.jwtSecret as string) as JwtPayload;
 
-
-    if (!token) {
-      return next(createHttpError(401, "authorization token required"));
-    }
-
-    
-
-    
-try{
-    const parsedToken = token.split(" ")[1];
-    const decoded = verify(parsedToken!, config.jwtSecret as string)  ;
     const _req = req as Authrequest;
     _req.userId = decoded.sub as string;
 
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-} catch(err){
-    return next(createHttpError(401, "invalid or expired token"));
-}
-    
-
     next();
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (err) {
-    return next(createHttpError(401, "invalid or expired token"));
+  } catch {
+    return next(createHttpError(401, "Token expired or invalid."));
   }
 };
 
