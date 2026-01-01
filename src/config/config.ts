@@ -11,7 +11,7 @@ const _config={
     cloudinarycloud_name:process.env.CLOUDINARY_CLOUD_NAME,
     cloudinaryapi_key:process.env.CLOUDINARY_API_KEY,
     cloudinaryapi_secret:process.env.CLOUDINARY_API_SECRET,
-    
+    frontendDomain:process.env.FRONTEND_DOMAIN
 }
 
 export const config= Object.freeze(
